@@ -130,14 +130,14 @@ class MySQLDriver:
             if cursor:
                 cursor.close()
 
-    def insert_many_data_into_table(self, table_name: str, columns: str, values: list) -> bool:
+    def insert_many_data_into_table(self, table_name: str, columns: str, doc_type: str, values: list[tuple]) -> bool:
         '''Insert multiple records into the specified table with the given columns and values.'''
         if self.database == "":
             print("No database selected. Please select a database before inserting data.")
             return False
         try:
             cursor = self.connection.cursor()
-            cursor.executemany(f"INSERT INTO {table_name} ({columns}) VALUES ({values})", values)
+            cursor.executemany(f"INSERT INTO {table_name} ({columns}) VALUES ({doc_type})", values)
             self.connection.commit()
             print(cursor.rowcount, "Records inserted.")
             return True
@@ -183,12 +183,12 @@ class MySQLDriver:
                 cursor.close()
 
     def select_one_record_from_table(self, table_name: str) -> Union[tuple, None]:
-        ''''Select a single record from the specified table.'''
+        '''Select a single record from the specified table.'''
         if self.database == "":
             print("No database selected. Please select a database before selecting data.")
             return None
         try:
-            cursor = self.connection.cursor()
+            cursor = self.connection.cursor(buffered=True)
             cursor.execute(f"SELECT * FROM {table_name}")
             data = cursor.fetchone()
             return data
@@ -205,7 +205,7 @@ class MySQLDriver:
             print("No database selected. Please select a database before filtering data.")
             return []
         try:
-            cursor = self.connection.cursor()
+            cursor = self.connection.cursor(buffered=True)
             cursor.execute(f"SELECT * FROM {table_name} WHERE {condition}")
             data = cursor.fetchall()
             return [row for row in data]
@@ -213,8 +213,8 @@ class MySQLDriver:
             print(f"Error filtering data: {e}")
             return []
         finally:
-            if cursor:
-                cursor.close()
+           if cursor:
+               cursor.close()
 
     def sort_data_from_table(self, table_name: str, column_name: str, order: str = "ASC") -> list:
         '''Sort records from the specified table based on the given column and order (ASC or DESC).'''
